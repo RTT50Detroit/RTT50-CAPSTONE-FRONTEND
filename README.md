@@ -1,8 +1,5 @@
 # Frontend Project - The Social Match Game
-https://socialmatchapp.onrender.com/
-<!-- https://socialmatchmaker.netlify.app/
-
-[![Netlify Status](https://api.netlify.com/api/v1/badges/f5360ea0-66c1-4688-a689-85154619cb05/deploy-status)](https://app.netlify.com/projects/socialmatch/deploys) -->
+https://socialmatch.tigerhost.domains/
 
 ## Table of Contents
 

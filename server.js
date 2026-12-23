@@ -13,7 +13,7 @@ app.use(express.static(join(__dirname, 'dist')));
 
 // API proxy - forward all /api requests to backend
 app.use('/api', (req, res) => {
-  const backendUrl = process.env.VITE_APP_BASE_URL || 'https://socialmatchbackend.onrender.com';
+  const backendUrl = process.env.VITE_APP_BASE_URL || 'https://smbe.tigerhost.domains';
   const url = new URL(req.originalUrl.substring(1), backendUrl);
   
   fetch(url, {

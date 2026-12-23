@@ -11,8 +11,8 @@ const normalizeHobbies = (hobbies) => (
 const getResumeUrl = (url) => {
   const trimmedUrl = url.trim();
   return trimmedUrl.replace(
-      /^https?:\/\/therelationshipresume\.netlify\.app(?=\/|$)/i,
-      'https://therelationshipresume.onrender.com',
+      /^https?:\/\/relationshipresume\.tigerhost\.domains(?=\/|$)/i,
+      'https://relationshipresume.tigerhost.domains',
   );
 };
 

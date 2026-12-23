@@ -129,7 +129,7 @@ const LandingPage = () => {
             </p>
             <a
                 className="home-secondary-action"
-                   href="https://therelationshipresume.onrender.com/"
+                   href="https://relationshipresume.tigerhost.domains/"
                 target="_blank"
                 rel="noreferrer"
             >
