@@ -12,7 +12,7 @@ const JoinFromResume = () => {
   if (invite) saveResumeInvite(invite);
 
   // Members who are already signed in go straight to the step that links the resume.
-  return <Navigate to={hasValidAuthToken() ? '/resume-required' : '/login'} replace />;
+  return <Navigate to={hasValidAuthToken() ? '/resume-confirm' : '/login'} replace />;
 };
 
 export default JoinFromResume;

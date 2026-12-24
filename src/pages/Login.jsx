@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { isProfileComplete } from '../utils/profileCompletion.js';
+import { getResumeInvite } from '../utils/resumeInvite.js';
 import './css/Login.css';
 
 const Login = () => {
@@ -35,7 +36,7 @@ const Login = () => {
   useEffect(() => {
     axios.get(`${apiUrl}/api/auth/providers`)
         .then(({ data }) => setConfiguredProviders(data.providers || []))
-        .catch(() => setConfiguredProviders([]));
+        .catch(() => setError('Unable to load sign-in options. Please try again later.'));
   }, [apiUrl]);
 
   useEffect(() => {
@@ -347,8 +348,9 @@ export const OAuthCallback = () => {
   useEffect(() => {
     axios.get(`${apiUrl}/api/auth/session/current`)
         .then(({ data }) => {
+          localStorage.removeItem('authToken');
           localStorage.setItem('authUser', JSON.stringify(data.user));
-          navigate(isProfileComplete() ? '/resume-required' : '/complete-profile', { replace: true });
+          navigate(getResumeInvite() ? '/resume-confirm' : isProfileComplete() ? '/resume-required' : '/complete-profile', { replace: true });
         })
         .catch(() => {
           setError('Social sign-in could not be completed. Please try again.');

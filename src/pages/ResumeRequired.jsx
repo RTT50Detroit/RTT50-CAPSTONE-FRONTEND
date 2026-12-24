@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { hasValidAuthToken } from '../utils/auth.js';
 import { isProfileComplete } from '../utils/profileCompletion.js';
-import { claimStoredInvite, fetchResumeLinked } from '../utils/resumeInvite.js';
+import { fetchResumeLinked, getResumeInvite } from '../utils/resumeInvite.js';
 import { RESUME_URL } from '../content/status.js';
 import './css/Login.css';
 import './css/Policy.css';
@@ -11,13 +11,10 @@ import './css/Policy.css';
 // arrived by invite, forwards members who already have one, and otherwise sends them to create it.
 const ResumeRequired = () => {
   const [state, setState] = useState('checking');
-  const [notice, setNotice] = useState('');
 
   const check = async () => {
     setState('checking');
     try {
-      const claim = await claimStoredInvite();
-      setNotice(claim.message);
       setState(await fetchResumeLinked() ? 'linked' : 'missing');
     } catch {
       setState('error');
@@ -29,6 +26,7 @@ const ResumeRequired = () => {
   }, []);
 
   if (!hasValidAuthToken()) return <Navigate to="/login" replace />;
+  if (getResumeInvite()) return <Navigate to="/resume-confirm" replace />;
   if (!isProfileComplete()) return <Navigate to="/complete-profile" replace />;
   if (state === 'linked') return <Navigate to="/dashboard" replace />;
 
@@ -44,7 +42,6 @@ const ResumeRequired = () => {
         </p>
 
         {state === 'checking' && <p role="status">Checking Your Resume…</p>}
-        {notice && <p className="error-message" role="alert">{notice}</p>}
         {state === 'error' && (
           <p className="error-message" role="alert">
             We could not check your resume just now. Please try again.
@@ -56,7 +53,7 @@ const ResumeRequired = () => {
             Create My Relationship Resume
           </a>
           <button type="button" className="submit-button resume-secondary" onClick={check} disabled={state === 'checking'}>
-            {notice ? 'Check Again' : 'I Sent My Resume'}
+            I Sent My Resume
           </button>
         </div>
         <p className="complete-profile-hint">

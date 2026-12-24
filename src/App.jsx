@@ -21,6 +21,7 @@ import Feedback from './pages/Feedback.jsx';
 import StatusBanner from './components/StatusBanner.jsx';
 import StatusPage from './pages/StatusPage.jsx';
 import CompleteProfile from './pages/CompleteProfile.jsx';
+import ResumeConfirm from './pages/ResumeConfirm.jsx';
 import PolicyPage, { PoliciesIndex } from './pages/PolicyPage.jsx';
 import DataDeletionPage from './pages/DataDeletionPage.jsx';
 import { policies } from './content/policies.js';
@@ -223,6 +224,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/auth/callback" element={<OAuthCallback />} />
             <Route path="/complete-profile" element={<CompleteProfile />} />
+            <Route path="/resume-confirm" element={<ResumeConfirm />} />
             <Route path="/resume-required" element={<ResumeRequired />} />
             <Route path="/join" element={<JoinFromResume />} />
             <Route path="/status" element={<StatusPage />} />

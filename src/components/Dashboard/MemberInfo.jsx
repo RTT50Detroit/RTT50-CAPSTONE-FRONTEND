@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import PropTypes from 'prop-types';
 import { getAuthToken, isMasterUser } from '../../utils/auth.js';
-import { MINIMUM_AGE } from '../../utils/age.js';
 
 const normalizeHobbies = (hobbies) => (
   Array.isArray(hobbies) ? hobbies : hobbies ? [hobbies] : []
@@ -23,16 +22,12 @@ const MemberInfo = ({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
-    age: '',
-    gender: '',
     occupation: '',
     hobbies: '',
   });
 
   useEffect(() => {
     setForm({
-      age: user?.age ?? '',
-      gender: user?.gender || '',
       occupation: user?.occupation || '',
       hobbies: normalizeHobbies(user?.hobbies).join(', '),
     });
@@ -56,18 +51,6 @@ const MemberInfo = ({
     event.preventDefault();
     setIsSaving(true);
     setError('');
-    const age = Number(form.age);
-    if (!Number.isInteger(age) || age < MINIMUM_AGE || age > 120) {
-      setError(`Age must be a whole number between ${MINIMUM_AGE} and 120.`);
-      setIsSaving(false);
-      return;
-    }
-    if (!form.gender.trim()) {
-      setError('Please select a gender.');
-      setIsSaving(false);
-      return;
-    }
-
     try {
       const apiUrl = (import.meta.env.VITE_APP_BASE_URL || '').replace(/\/$/, '');
       const isMasterEditingMember = isMasterUser() && memberId;
@@ -76,8 +59,6 @@ const MemberInfo = ({
         : `${apiUrl}/api/members/aboutme`;
       const saveMethod = isMasterEditingMember ? 'put' : 'patch';
       const payload = {
-        age,
-        gender: form.gender.trim(),
         aboutMe: user.aboutMe ?? user.aboutme ?? '',
         occupation: form.occupation.trim(),
         hobbies: form.hobbies.split(',').map((hobby) => hobby.trim()).filter(Boolean),
@@ -90,8 +71,6 @@ const MemberInfo = ({
       onSaved({
         ...user,
         ...(data.profile || data.member || {}),
-        age,
-        gender: form.gender.trim(),
         occupation: form.occupation.trim(),
         hobbies: form.hobbies.split(',').map((hobby) => hobby.trim()).filter(Boolean),
       });
@@ -113,38 +92,11 @@ const MemberInfo = ({
           <div className="additional-info">
             <label>
               <strong>Age:</strong>
-              {isEditing ? (
-                <input
-                    type="number"
-                    min={MINIMUM_AGE}
-                    max="120"
-                    step="1"
-                    value={form.age}
-                    onChange={(event) => setForm((current) => ({
-                      ...current, age: event.target.value,
-                    }))}
-                    required
-                    autoComplete="bday"
-                />
-              ) : user.age || 'Not provided'}
+              {user.age || 'Not provided'}
             </label>
             <label>
-              <strong>Gender:</strong>
-              {isEditing ? (
-                <select
-                    value={form.gender}
-                    onChange={(event) => setForm((current) => ({
-                      ...current, gender: event.target.value,
-                    }))}
-                    required
-                >
-                  <option value="">Select Gender</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="non-binary">Non-Binary</option>
-                  <option value="prefer-not-to-say">Prefer Not to Say</option>
-                </select>
-              ) : user.gender || 'Not provided'}
+              <strong>Sex:</strong>
+              {user.gender || 'Not provided'}
             </label>
             <label>
               <strong>Occupation:</strong>
@@ -189,8 +141,7 @@ const MemberInfo = ({
           )}
           {isEditing && (
             <p className="profile-links-editor">
-              Your Relationship Resume link is added automatically when you send your resume from
-              The Relationship Resume. It cannot be edited here.
+              Your name, age and sex come from your Relationship Resume. Correct them there and send it again.
             </p>
           )}
           {isEditing && (
