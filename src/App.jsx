@@ -1,6 +1,6 @@
 // App.jsx
 import {
-  BrowserRouter as Router, Routes, Route, Link, NavLink, useLocation,
+  BrowserRouter as Router, Routes, Route, Link, NavLink, Navigate, useLocation,
 } from 'react-router-dom';
 import { useEffect } from 'react';
 import axios from 'axios';
@@ -23,7 +23,6 @@ import StatusPage from './pages/StatusPage.jsx';
 import CompleteProfile from './pages/CompleteProfile.jsx';
 import ResumeConfirm from './pages/ResumeConfirm.jsx';
 import PolicyPage, { PoliciesIndex } from './pages/PolicyPage.jsx';
-import DataDeletionPage from './pages/DataDeletionPage.jsx';
 import { policies } from './content/policies.js';
 import './pages/css/Policy.css';
 import { getCurrentMemberId, hasValidAuthToken, isMasterUser } from './utils/auth.js';
@@ -189,7 +188,6 @@ function SiteFooter() {
         <ul className="site-footer-policies" aria-label="Footer Links">
           <li><Link to="/status">Project Status</Link></li>
           {isLoggedIn && <li><Link to="/feedback">Feedback</Link></li>}
-          <li><Link to="/data-deletion">Facebook User Data Deletion</Link></li>
           {policies.map((policy) => (
             <li key={policy.slug}>
               <Link to={`/policies/${policy.slug}`}>{policy.title}</Link>
@@ -230,7 +228,7 @@ function App() {
             <Route path="/status" element={<StatusPage />} />
             <Route path="/policies" element={<PoliciesIndex />} />
             <Route path="/policies/:slug" element={<PolicyPage />} />
-            <Route path="/data-deletion" element={<DataDeletionPage />} />
+            <Route path="/data-deletion" element={<Navigate to="/policies/privacy" replace />} />
 
             {/* Protected Routes */}
             <Route
