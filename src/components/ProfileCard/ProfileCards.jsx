@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import PropTypes from 'prop-types';
 import { useEffect, useRef, useState } from 'react';
 import { getMemberId, getProfileImage, isMemberOnline } from '../../utils/member.js';
+import { reactionChoices } from '../../utils/memberReactions.js';
 
 export const ProfileLayoutControls = ({ layout, onLayoutChange }) => {
   const [isLayoutControlVisible, setIsLayoutControlVisible] = useState(false);
@@ -154,31 +155,25 @@ const ReactionActions = ({
   onReactionChange,
 }) => (
   <div className="profile-reaction-actions" aria-label={`React to ${profileName}'s Profile`}>
-    <button
-        type="button"
-        className={`profile-reaction-button is-like${currentReaction === 'like' ? ' is-selected' : ''}`}
-        aria-pressed={currentReaction === 'like'}
-        disabled={busy || isReactionLoading}
-        onClick={() => onReactionChange(profileId, currentReaction === 'like' ? null : 'like')}
-    >
-      Like
-    </button>
-    <button
-        type="button"
-        className={`profile-reaction-button is-pass${currentReaction === 'dislike' ? ' is-selected' : ''}`}
-        aria-pressed={currentReaction === 'dislike'}
-        disabled={busy || isReactionLoading}
-        onClick={() => onReactionChange(profileId, currentReaction === 'dislike' ? null : 'dislike')}
-    >
-      Pass
-    </button>
+    {reactionChoices.map(({ value, label }) => (
+      <button
+          key={value}
+          type="button"
+          className={`profile-reaction-button is-${value}${currentReaction === value ? ' is-selected' : ''}`}
+          aria-pressed={currentReaction === value}
+          disabled={busy || isReactionLoading}
+          onClick={() => onReactionChange(profileId, currentReaction === value ? null : value)}
+      >
+        {label}
+      </button>
+    ))}
   </div>
 );
 
 ReactionActions.propTypes = {
   profileId: PropTypes.string.isRequired,
   profileName: PropTypes.string.isRequired,
-  currentReaction: PropTypes.oneOf(['like', 'dislike']),
+  currentReaction: PropTypes.oneOf(['date', 'friend', 'pass']),
   busy: PropTypes.bool.isRequired,
   isReactionLoading: PropTypes.bool.isRequired,
   onReactionChange: PropTypes.func.isRequired,
@@ -268,7 +263,7 @@ const ProfileDirectory = ({
 ProfileDirectory.propTypes = {
   profiles: PropTypes.arrayOf(PropTypes.object).isRequired,
   currentMemberId: PropTypes.string,
-  reactionMap: PropTypes.objectOf(PropTypes.oneOf(['like', 'dislike'])).isRequired,
+  reactionMap: PropTypes.objectOf(PropTypes.oneOf(['date', 'friend', 'pass'])).isRequired,
   busyTargetId: PropTypes.string,
   isReactionLoading: PropTypes.bool.isRequired,
   onReactionChange: PropTypes.func.isRequired,
@@ -422,7 +417,7 @@ ProfileCards.propTypes = {
   currentMemberId: PropTypes.string,
   layout: PropTypes.oneOf(['current', 'photo', 'magazine']).isRequired,
   view: PropTypes.oneOf(['cards', 'directory']).isRequired,
-  reactionMap: PropTypes.objectOf(PropTypes.oneOf(['like', 'dislike'])).isRequired,
+  reactionMap: PropTypes.objectOf(PropTypes.oneOf(['date', 'friend', 'pass'])).isRequired,
   busyTargetId: PropTypes.string,
   isReactionLoading: PropTypes.bool.isRequired,
   onReactionChange: PropTypes.func.isRequired,

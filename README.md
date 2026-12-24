@@ -33,6 +33,7 @@ The frontend for **The Social Match Game** is a React-based application designed
   - Members Dashboard.
   - Profile Dashboard.
   - Create and manage user Notes.
+- Choose Date, Friend, or Pass for each profile and manage these private decks on your profile.
 - Protected routes secured using a custom `ProtectedRoute` component.
 - Client-side storage of JWT tokens for authentication (e.g., using `localStorage`).
 - Dynamic logout button visible only when logged in.

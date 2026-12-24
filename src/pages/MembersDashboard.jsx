@@ -64,8 +64,9 @@ const MembersDashboard = () => {
         .then((decks) => {
           if (!isActive) return;
           const allReactions = [
-            ...(Array.isArray(decks.likes) ? decks.likes : []),
-            ...(Array.isArray(decks.dislikes) ? decks.dislikes : []),
+            ...decks.dates,
+            ...decks.friends,
+            ...decks.passes,
           ];
           setReactionMap(Object.fromEntries(
               allReactions.map((profile) => [String(getMemberId(profile)), profile.reaction]),
@@ -76,7 +77,8 @@ const MembersDashboard = () => {
           console.error('Error fetching member reaction decks:', requestError);
           if (isActive) {
             setReactionError(
-                requestError.response?.data?.message || 'Your reactions could not be loaded.',
+                requestError.response?.data?.message ||
+                requestError.message || 'Your reactions could not be loaded.',
             );
           }
         })

@@ -3,14 +3,16 @@ import { Link } from 'react-router-dom';
 import {
   clearMemberReaction,
   fetchMemberReactions,
+  reactionChoices,
   saveMemberReaction,
 } from '../../utils/memberReactions.js';
 import { getMemberId, getProfileImage, isMemberOnline } from '../../utils/member.js';
 
 const MemberReactionDecks = () => {
-  const [decks, setDecks] = useState({ likes: [], dislikes: [] });
-  const [selectedDeck, setSelectedDeck] = useState('likes');
+  const [decks, setDecks] = useState({ dates: [], friends: [], passes: [] });
+  const [selectedDeck, setSelectedDeck] = useState('date');
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState(null);
   const [busyTargetId, setBusyTargetId] = useState(null);
 
@@ -19,16 +21,18 @@ const MemberReactionDecks = () => {
     fetchMemberReactions()
         .then((data) => {
           if (isActive) setDecks({
-            likes: Array.isArray(data.likes) ? data.likes : [],
-            dislikes: Array.isArray(data.dislikes) ? data.dislikes : [],
+            dates: data.dates,
+            friends: data.friends,
+            passes: data.passes,
           });
         })
         .catch((requestError) => {
           console.error('Failed to load your reaction decks:', requestError);
           if (isActive) {
+            setLoadFailed(true);
             setError(
                 requestError.response?.data?.message ||
-                'Your Likes and Dislikes could not be loaded.',
+                requestError.message || 'Your reaction decks could not be loaded.',
             );
           }
         })
@@ -52,14 +56,14 @@ const MemberReactionDecks = () => {
       }
 
       setDecks((current) => {
-        const profile = [...current.likes, ...current.dislikes]
+        const profile = Object.values(current).flat()
             .find((entry) => String(getMemberId(entry)) === String(targetId));
-        const next = {
-          likes: current.likes.filter((entry) => String(getMemberId(entry)) !== String(targetId)),
-          dislikes: current.dislikes.filter((entry) => String(getMemberId(entry)) !== String(targetId)),
-        };
+        const next = Object.fromEntries(reactionChoices.map(({ deck }) => [
+          deck, current[deck].filter((entry) => String(getMemberId(entry)) !== String(targetId)),
+        ]));
         if (profile && reaction) {
-          next[reaction === 'like' ? 'likes' : 'dislikes'].unshift({ ...profile, reaction });
+          const targetDeck = reactionChoices.find((choice) => choice.value === reaction).deck;
+          next[targetDeck].unshift({ ...profile, reaction });
         }
         return next;
       });
@@ -73,7 +77,8 @@ const MemberReactionDecks = () => {
     }
   };
 
-  const profiles = decks[selectedDeck];
+  const activeChoice = reactionChoices.find((choice) => choice.value === selectedDeck);
+  const profiles = decks[activeChoice.deck];
   const apiUrl = (import.meta.env.VITE_APP_BASE_URL || '').replace(/\/$/, '');
 
   return (
@@ -81,37 +86,29 @@ const MemberReactionDecks = () => {
       <div className="reaction-decks-heading">
         <div>
           <p className="profile-detail-label">Your Private Decks</p>
-          <h2 id="reaction-decks-heading">Likes and Dislikes</h2>
+          <h2 id="reaction-decks-heading">Date, Friend, and Pass</h2>
         </div>
         <div className="reaction-deck-tabs" role="tablist" aria-label="Reaction Decks">
-          <button
-              type="button"
-              role="tab"
-              id="likes-deck-tab"
-              aria-selected={selectedDeck === 'likes'}
-              aria-controls="reaction-deck-content"
-              className={selectedDeck === 'likes' ? 'is-active' : ''}
-              onClick={() => setSelectedDeck('likes')}
-          >
-            Likes <span>{decks.likes.length}</span>
-          </button>
-          <button
-              type="button"
-              role="tab"
-              id="dislikes-deck-tab"
-              aria-selected={selectedDeck === 'dislikes'}
-              aria-controls="reaction-deck-content"
-              className={selectedDeck === 'dislikes' ? 'is-active' : ''}
-              onClick={() => setSelectedDeck('dislikes')}
-          >
-            Dislikes <span>{decks.dislikes.length}</span>
-          </button>
+          {reactionChoices.map(({ value, deck, label }) => (
+            <button
+                key={value}
+                type="button"
+                role="tab"
+                id={`${value}-deck-tab`}
+                aria-selected={selectedDeck === value}
+                aria-controls="reaction-deck-content"
+                className={selectedDeck === value ? 'is-active' : ''}
+                onClick={() => setSelectedDeck(value)}
+            >
+              {label} <span>{decks[deck].length}</span>
+            </button>
+          ))}
         </div>
       </div>
       {error && <p className="reaction-deck-error" role="alert">{error}</p>}
       {isLoading ? (
         <p className="reaction-deck-empty">Loading your decks...</p>
-      ) : (
+      ) : !loadFailed && (
         <div
             className="reaction-deck-content"
             id="reaction-deck-content"
@@ -121,9 +118,7 @@ const MemberReactionDecks = () => {
         >
           {profiles.length === 0 ? (
             <p className="reaction-deck-empty">
-              {selectedDeck === 'likes'
-                ? 'Profiles you like will appear here.'
-                : 'Profiles you pass on will appear here.'}
+              {activeChoice.empty}
             </p>
           ) : (
             <div className="reaction-deck-list">
@@ -170,16 +165,17 @@ const MemberReactionDecks = () => {
                       {isMemberOnline(profile) ? 'Online' : 'Offline'}
                     </span>
                     <div className="reaction-deck-actions">
-                      <button
-                          type="button"
-                          disabled={busyTargetId === String(profileId)}
-                          onClick={() => updateReaction(
-                              String(profileId),
-                              selectedDeck === 'likes' ? 'dislike' : 'like',
-                          )}
-                      >
-                        Move to {selectedDeck === 'likes' ? 'Dislikes' : 'Likes'}
-                      </button>
+                      {reactionChoices.filter(({ value }) => value !== selectedDeck)
+                          .map(({ value, label }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                disabled={busyTargetId === String(profileId)}
+                                onClick={() => updateReaction(String(profileId), value)}
+                            >
+                              Move to {label}
+                            </button>
+                          ))}
                       <button
                           type="button"
                           className="reaction-deck-remove"

@@ -1129,7 +1129,7 @@
   text-transform: uppercase;
 }
 
-.dashboard-game-ui .profile-reaction-button.is-like.is-selected {
+.dashboard-game-ui .profile-reaction-button.is-date.is-selected {
   border-color: #73f5b1;
   color: #b5ffd0;
   background: rgba(25, 116, 68, 0.3);
@@ -1139,6 +1139,12 @@
   border-color: #e58d6c;
   color: #ffc0a2;
   background: rgba(112, 52, 37, 0.38);
+}
+
+.dashboard-game-ui .profile-reaction-button.is-friend.is-selected {
+  border-color: #7fd8f5;
+  color: #b7eeff;
+  background: rgba(31, 98, 137, 0.35);
 }
 
 .dashboard-game-ui .profile-card-profile-link {
@@ -1156,7 +1162,7 @@
   font-size: 0.58rem;
 }
 
-.dashboard-game-ui .profile-reaction-button.is-like.is-selected {
+.dashboard-game-ui .profile-reaction-button.is-date.is-selected {
   border-color: #73f5b1;
   color: #b5ffd0;
   background: rgba(25, 116, 68, 0.3);
