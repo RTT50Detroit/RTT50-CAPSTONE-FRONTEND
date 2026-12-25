@@ -128,87 +128,150 @@ const DiscoveryPreferences = () => {
   if (loading) return <main className="page-content"><p>Loading your preferences...</p></main>;
   return (
     <main className="page-content discovery-settings game-interface">
-      <div>
-        <Link to="/dashboard">Back to Roster</Link>
+      <header className="discovery-hero">
+        <Link className="discovery-back" to="/dashboard"><span aria-hidden="true">&larr;</span> Back to Roster</Link>
+        <p className="discovery-eyebrow">Your Discovery Profile</p>
         <h1>Discovery Preferences</h1>
-        <p>Complete your profile and choose whom you would like to meet. Your answers appear on compatible profiles.</p>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {!loadFailed && <form onSubmit={handleSubmit}>
-        <section>
-          <h2>About You</h2>
-          <p>All profile answers are required.</p>
-          <label>
-            Height in Centimeters
-            <input type="number" min="50" max="275" required value={answers.heightCm}
-                onChange={(event) => setAnswers({ ...answers, heightCm: event.target.value })} />
-          </label>
-          {answerFields.map(([key, label, options]) => (
-            <label key={key}>
-              {label}
-              <select required value={answers[key]} onChange={(event) => setAnswers({
-                ...answers, [key]: event.target.value,
-              })}>
-                <option value="">Choose an Answer</option>
-                {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-              </select>
-            </label>
-          ))}
-          <label>
-            Open to Dating Someone With Children
-            <select required value={dateParent} onChange={(event) => setDateParent(event.target.value)}>
-              <option value="">Choose an Answer</option>
-              {yesNo.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-            </select>
-          </label>
-          <p>“Other” is one religion category; it does not mean members share the same faith.</p>
-        </section>
-        <section>
-          <h2>Who You Want to Meet</h2>
-          <fieldset>
-            <legend>Connection Type</legend>
-            {[['date', 'Dating'], ['friend', 'Friendship']].map(([value, label]) => (
-              <label key={value}>
-                <input type="checkbox" checked={intents.includes(value)}
-                    onChange={() => setIntents(toggle(intents, value))} /> {label}
-              </label>
-            ))}
-          </fieldset>
-          <div className="discovery-range">
-            <label>Minimum Age<input required type="number" min="21" max="120" value={age.min}
-                onChange={(event) => setAge({ ...age, min: event.target.value })} /></label>
-            <label>Maximum Age<input required type="number" min="21" max="120" value={age.max}
-                onChange={(event) => setAge({ ...age, max: event.target.value })} /></label>
-            <label>Minimum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.min}
-                onChange={(event) => setHeight({ ...height, min: event.target.value })} /></label>
-            <label>Maximum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.max}
-                onChange={(event) => setHeight({ ...height, max: event.target.value })} /></label>
-            <label><input type="checkbox" checked={anyHeight}
-                onChange={(event) => setAnyHeight(event.target.checked)} /> No Height Preference</label>
-          </div>
-          <p>For each category below, select acceptable answers or choose No Preference.</p>
-          {preferenceFields.map(([key, label, options]) => (
-            <fieldset key={key}>
-              <legend>{label}</legend>
+        <p className="discovery-intro">Tell us about yourself and the people you want to meet.
+          Both members&apos; preferences are respected before a profile appears.</p>
+        <div className="discovery-hero-note">
+          <span aria-hidden="true">&#10022;</span>
+          <span>Your answers appear on compatible profiles. Your preferences stay private.</span>
+        </div>
+      </header>
+      {error && <p className="discovery-error" role="alert">{error}</p>}
+      {!loadFailed && (
+        <form className="discovery-form" onSubmit={handleSubmit}>
+          <nav className="discovery-section-nav" aria-label="Discovery Sections">
+            <a href="#discovery-about"><span>01</span> About You</a>
+            <a href="#discovery-connection"><span>02</span> Connection</a>
+            <a href="#discovery-preferences"><span>03</span> Preferences</a>
+          </nav>
+
+          <section className="discovery-panel" id="discovery-about" aria-labelledby="discovery-about-heading">
+            <div className="discovery-panel-heading">
+              <span className="discovery-step" aria-hidden="true">01</span>
+              <div>
+                <p className="discovery-eyebrow">Your Profile</p>
+                <h2 id="discovery-about-heading">About You</h2>
+                <p>All profile answers are required and visible on your compatible profile.</p>
+              </div>
+            </div>
+            <div className="discovery-answer-grid">
               <label>
-                <input type="checkbox" checked={choices[key] === null}
-                    onChange={(event) => setChoices({
-                      ...choices, [key]: event.target.checked ? null : [],
-                    })} /> No Preference
+                Height in Centimeters
+                <input type="number" min="50" max="275" required value={answers.heightCm}
+                    onChange={(event) => setAnswers({ ...answers, heightCm: event.target.value })} />
               </label>
-              {options.map(([value, name]) => (
-                <label key={value}>
-                  <input type="checkbox" checked={choices[key]?.includes(value) || false}
-                      onChange={() => setChoices({
-                        ...choices, [key]: toggle(choices[key] || [], value),
-                      })} /> {name}
+              {answerFields.map(([key, label, options]) => (
+                <label key={key}>
+                  {label}
+                  <select required value={answers[key]} onChange={(event) => setAnswers({
+                    ...answers, [key]: event.target.value,
+                  })}>
+                    <option value="">Choose an Answer</option>
+                    {options.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                  </select>
                 </label>
               ))}
+              <label>
+                Open to Dating Someone With Children
+                <select required value={dateParent} onChange={(event) => setDateParent(event.target.value)}>
+                  <option value="">Choose an Answer</option>
+                  {yesNo.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="discovery-hint">“Other” is one religion category; it does not mean members share the same faith.
+              Your answer about dating someone with children applies only to dating.</p>
+          </section>
+
+          <section className="discovery-panel" id="discovery-connection" aria-labelledby="discovery-connection-heading">
+            <div className="discovery-panel-heading">
+              <span className="discovery-step" aria-hidden="true">02</span>
+              <div>
+                <p className="discovery-eyebrow">Set Your Range</p>
+                <h2 id="discovery-connection-heading">Your Connection</h2>
+                <p>Choose the connections and ranges that feel right for you.</p>
+              </div>
+            </div>
+            <fieldset className="discovery-connection-types">
+              <legend>Connection Type</legend>
+              <p>Choose at least one.</p>
+              <div className="discovery-options">
+                {[['date', 'Dating'], ['friend', 'Friendship']].map(([value, label]) => (
+                  <label className={`discovery-choice${intents.includes(value) ? ' is-selected' : ''}`} key={value}>
+                    <input type="checkbox" checked={intents.includes(value)}
+                        onChange={() => setIntents(toggle(intents, value))} /> {label}
+                  </label>
+                ))}
+              </div>
             </fieldset>
-          ))}
-        </section>
-        <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save Preferences'}</button>
-      </form>}
+            <div className="discovery-ranges">
+              <div className="discovery-range">
+                <h3>Age Range</h3>
+                <div className="discovery-range-fields">
+                  <label>Minimum Age<input required type="number" min="21" max="120" value={age.min}
+                      onChange={(event) => setAge({ ...age, min: event.target.value })} /></label>
+                  <label>Maximum Age<input required type="number" min="21" max="120" value={age.max}
+                      onChange={(event) => setAge({ ...age, max: event.target.value })} /></label>
+                </div>
+              </div>
+              <div className="discovery-range">
+                <h3>Height Range</h3>
+                <div className="discovery-range-fields">
+                  <label>Minimum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.min}
+                      onChange={(event) => setHeight({ ...height, min: event.target.value })} /></label>
+                  <label>Maximum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.max}
+                      onChange={(event) => setHeight({ ...height, max: event.target.value })} /></label>
+                </div>
+                <label className={`discovery-choice discovery-any-height${anyHeight ? ' is-selected' : ''}`}>
+                  <input type="checkbox" checked={anyHeight}
+                      onChange={(event) => setAnyHeight(event.target.checked)} /> No Height Preference
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section className="discovery-panel" id="discovery-preferences" aria-labelledby="discovery-preferences-heading">
+            <div className="discovery-panel-heading">
+              <span className="discovery-step" aria-hidden="true">03</span>
+              <div>
+                <p className="discovery-eyebrow">Your Filters</p>
+                <h2 id="discovery-preferences-heading">Who You Want to Meet</h2>
+                <p>For each category, select acceptable answers or choose No Preference.</p>
+              </div>
+            </div>
+            <div className="discovery-preference-grid">
+              {preferenceFields.map(([key, label, options]) => (
+                <fieldset className="discovery-preference" key={key}>
+                  <legend>{label}</legend>
+                  <div className="discovery-options">
+                    <label className={`discovery-choice${choices[key] === null ? ' is-selected' : ''}`}>
+                      <input type="checkbox" checked={choices[key] === null}
+                          onChange={(event) => setChoices({
+                            ...choices, [key]: event.target.checked ? null : [],
+                          })} /> No Preference
+                    </label>
+                    {options.map(([value, name]) => (
+                      <label className={`discovery-choice${choices[key]?.includes(value) ? ' is-selected' : ''}`} key={value}>
+                        <input type="checkbox" checked={choices[key]?.includes(value) || false}
+                            onChange={() => setChoices({
+                              ...choices, [key]: toggle(choices[key] || [], value),
+                            })} /> {name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          </section>
+          <div className="discovery-save">
+            <p>Your changes apply to future discovery. Existing matches stay connected.</p>
+            <button type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save Preferences'}</button>
+          </div>
+        </form>
+      )}
     </main>
   );
 };
