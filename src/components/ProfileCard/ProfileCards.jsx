@@ -150,6 +150,7 @@ const ReactionActions = ({
   profileId,
   profileName,
   currentReaction,
+  compatibleIntents,
   busy,
   isReactionLoading,
   onReactionChange,
@@ -161,12 +162,18 @@ const ReactionActions = ({
           type="button"
           className={`profile-reaction-button is-${value}${currentReaction === value ? ' is-selected' : ''}`}
           aria-pressed={currentReaction === value}
-          disabled={busy || isReactionLoading}
+          disabled={busy || isReactionLoading ||
+            (value !== 'pass' && !compatibleIntents.includes(value) && currentReaction !== value)}
           onClick={() => onReactionChange(profileId, currentReaction === value ? null : value)}
       >
         {label}
       </button>
     ))}
+    {(!compatibleIntents.includes('date') || !compatibleIntents.includes('friend')) && (
+      <p className="profile-reaction-explanation">
+        Some choices are unavailable because preferences do not match for that connection.
+      </p>
+    )}
   </div>
 );
 
@@ -174,6 +181,7 @@ ReactionActions.propTypes = {
   profileId: PropTypes.string.isRequired,
   profileName: PropTypes.string.isRequired,
   currentReaction: PropTypes.oneOf(['date', 'friend', 'pass']),
+  compatibleIntents: PropTypes.arrayOf(PropTypes.oneOf(['date', 'friend'])).isRequired,
   busy: PropTypes.bool.isRequired,
   isReactionLoading: PropTypes.bool.isRequired,
   onReactionChange: PropTypes.func.isRequired,
@@ -238,6 +246,7 @@ const ProfileDirectory = ({
                     profileId={String(profileId)}
                     profileName={name}
                     currentReaction={reactionMap[String(profileId)]}
+                    compatibleIntents={profile.compatibleIntents || []}
                     busy={busyTargetId === String(profileId)}
                     isReactionLoading={isReactionLoading}
                     onReactionChange={onReactionChange}
@@ -280,11 +289,6 @@ const ProfileCards = ({
   onReactionChange,
 }) => {
   const apiUrl = import.meta.env.VITE_APP_BASE_URL.replace(/\/$/, '');
-  const onlineProfiles = profiles.filter((profile) => {
-    return isMemberOnline(profile, currentMemberId);
-  });
-  const offlineProfiles = profiles.filter((profile) => !onlineProfiles.includes(profile));
-
   if (view === 'directory') {
     return (
       <ProfileDirectory
@@ -362,6 +366,7 @@ const ProfileCards = ({
                         profileId={String(profileId)}
                         profileName={profile.name || 'Member'}
                         currentReaction={reactionMap[String(profileId)]}
+                        compatibleIntents={profile.compatibleIntents || []}
                         busy={busyTargetId === String(profileId)}
                         isReactionLoading={isReactionLoading}
                         onReactionChange={onReactionChange}
@@ -388,25 +393,15 @@ const ProfileCards = ({
     </div>
   );
 
+  const remaining = profiles.filter((profile) => {
+    const id = getMemberId(profile);
+    return id && String(id) !== String(currentMemberId) && !reactionMap[String(id)];
+  });
+  if (!remaining.length) return <p className="dashboard-status">No more profiles to play right now.</p>;
   return (
-      <div className={`profile-card-groups${layout === 'photo' ? ' profile-card-groups--photo' : ''}${layout === 'magazine' ? ' profile-card-groups--magazine' : ''}`}>
-        {onlineProfiles.length > 0 && (
-          <section className="profile-card-group" aria-labelledby="online-profiles-heading">
-            <h3 id="online-profiles-heading" className="profile-card-group-heading">
-            Online Now
-            </h3>
-            {renderProfileCards(onlineProfiles)}
-          </section>
-        )}
-        {offlineProfiles.length > 0 && (
-          <section className="profile-card-group" aria-labelledby="offline-profiles-heading">
-            <h3 id="offline-profiles-heading" className="profile-card-group-heading">
-              Offline
-            </h3>
-            {renderProfileCards(offlineProfiles)}
-          </section>
-        )}
-      </div>
+    <div className={`profile-card-groups${layout === 'photo' ? ' profile-card-groups--photo' : ''}${layout === 'magazine' ? ' profile-card-groups--magazine' : ''}`}>
+      {renderProfileCards(remaining.slice(0, 1))}
+    </div>
   );
 };
 

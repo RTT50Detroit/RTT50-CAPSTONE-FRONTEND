@@ -34,7 +34,7 @@ const MasterDashboard = () => {
 
   const loadProfiles = async () => {
     try {
-      const { data } = await axios.get(`${apiUrl}/api/members`, authConfig());
+      const { data } = await axios.get(`${apiUrl}/api/members?management=true`, authConfig());
       setProfiles(Array.isArray(data) ? data : data?.profiles || []);
     } catch (requestError) {
       console.error('Error loading profiles:', requestError);

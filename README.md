@@ -34,6 +34,8 @@ The frontend for **The Social Match Game** is a React-based application designed
   - Profile Dashboard.
   - Create and manage user Notes.
 - Choose Date, Friend, or Pass for each profile and manage these private decks on your profile.
+- Complete reciprocal discovery preferences, play one profile at a time, and message mutual Date or Friend matches.
+- Block or report members; reports also block the reported member.
 - Protected routes secured using a custom `ProtectedRoute` component.
 - Client-side storage of JWT tokens for authentication (e.g., using `localStorage`).
 - Dynamic logout button visible only when logged in.
@@ -151,11 +153,21 @@ Here’s an overview of the application routes, divided into **public** and **pr
 |----------------------|---------------------|-----------------------------------|
 | `/dashboard`         | MembersDashboard   | Protected members' dashboard.    |
 | `/dashboard/profile` | ProfileDashboard   | User profile dashboard.           |
+| `/dashboard/discovery` | DiscoveryPreferences | Set discovery answers and preferences. |
+| `/messages`          | Messages           | View matches, message history, and blocked members. |
 | `/notes`             | NotesDashboard     | Create and manage user notes.     |
 | `/feedback`          | Feedback           | Submit and view Early Access feedback. |
+| `/master/reports`    | MemberReports      | Review member reports (master users only). |
 
 - Protected routes require the user to be logged in. Guests are redirected to the login page.
 - Protected routes use the `ProtectedRoute` component for authentication checks.
+- Both members must complete discovery setup and satisfy each other's preferences for an intent
+  before a same-intent reaction creates a match. Existing matches remain messageable when
+  preferences later change; removing a qualifying reaction ends the match but retains history.
+- Select acceptable answers or explicitly choose No Preference for each discovery category,
+  including height. A valid date of birth is required to calculate current age.
+- Reporting blocks the reported member. Unblocking restores an otherwise valid match.
+- Message updates use WebSockets with periodic refresh for reconnect and delivery recovery.
 
 ---
 

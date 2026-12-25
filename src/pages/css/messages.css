@@ -1,0 +1,71 @@
+.messages-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.messages-layout > section {
+  min-width: 0;
+  border: 1px solid #aa8747;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.conversation-choice,
+.blocked-member {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.conversation-choice span,
+.message-list time {
+  font-size: 0.8rem;
+}
+
+.message-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 28rem;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.message-list li {
+  max-width: 85%;
+  padding: 0.75rem;
+  border: 1px solid #aa8747;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.message-list li.is-mine {
+  justify-self: end;
+}
+
+.message-list p {
+  white-space: pre-wrap;
+}
+
+.message-compose,
+.member-safety-actions form,
+.member-safety-actions label {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.member-safety-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 700px) {
+  .messages-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -8,6 +8,9 @@ import Registration from './pages/Registration';
 import Home from './pages/Home.jsx';
 import Login, { OAuthCallback } from './pages/Login';
 import MembersDashboard from './pages/MembersDashboard.jsx';
+import DiscoveryPreferences from './pages/DiscoveryPreferences.jsx';
+import Messages from './pages/Messages.jsx';
+import MemberReports from './pages/MemberReports.jsx';
 import ProfileDashboard from './components/Dashboard/ProfileDashboard.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import ResumeRequired from './pages/ResumeRequired.jsx';
@@ -72,6 +75,11 @@ function Navigation() {
                 </NavLink>
               </li>
               <li>
+                <NavLink to="/messages" className={({ isActive }) => (isActive ? 'active' : '')}>
+                  Messages
+                </NavLink>
+              </li>
+              <li>
                 <NavLink
                     to={currentMemberId ? `/dashboard/profile?id=${currentMemberId}` : '/dashboard'}
                     className={({ isActive }) => `profile-nav-link${isActive ? ' active' : ''}`}
@@ -86,11 +94,18 @@ function Navigation() {
                 </NavLink>
               </li>
               {isMasterUser() && (
-                <li>
-                  <NavLink to="/master" className={({ isActive }) => (isActive ? 'active' : '')}>
-                    Manage Profiles
-                  </NavLink>
-                </li>
+                <>
+                  <li>
+                    <NavLink to="/master" end className={({ isActive }) => (isActive ? 'active' : '')}>
+                      Manage Profiles
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/master/reports" className={({ isActive }) => (isActive ? 'active' : '')}>
+                      Member Reports
+                    </NavLink>
+                  </li>
+                </>
               )}
               <li>
                 <LogoutButton />
@@ -240,6 +255,14 @@ function App() {
                 }
             />
             <Route
+                path="/dashboard/discovery"
+                element={
+                  <ProtectedRoute>
+                    <DiscoveryPreferences />
+                  </ProtectedRoute>
+                }
+            />
+            <Route
                 path="/dashboard/profile"
                 element={
                   <ProtectedRoute>
@@ -256,6 +279,14 @@ function App() {
                 }
             />
             <Route
+                path="/messages"
+                element={
+                  <ProtectedRoute>
+                    <Messages />
+                  </ProtectedRoute>
+                }
+            />
+            <Route
                 path="/feedback"
                 element={
                   <ProtectedRoute>
@@ -268,6 +299,14 @@ function App() {
                 element={
                   <ProtectedRoute requiredRole="master">
                     <MasterDashboard />
+                  </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/master/reports"
+                element={
+                  <ProtectedRoute requiredRole="master">
+                    <MemberReports />
                   </ProtectedRoute>
                 }
             />

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import ProfileImage from './ProfileImage.jsx';
 import MemberInfo from './MemberInfo.jsx';
 import AboutMe from './aboutMe/AboutMe.jsx';
 import MemberReactionDecks from './MemberReactionDecks.jsx';
+import SafetyActions from '../SafetyActions.jsx';
 import axios from 'axios';
 import { getCurrentMemberId, isMasterUser } from '../../utils/auth.js';
 import { getMemberId, getProfileImage, isMemberOnline } from '../../utils/member.js';
@@ -24,6 +25,7 @@ const ProfileDashboard = () => {
   const [photoEditRequested, setPhotoEditRequested] = useState(false);
   const profileHeaderRef = useRef(null);
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const id = searchParams.get('id');
   const token = localStorage.getItem('authToken');
   const currentMemberId = getCurrentMemberId();
@@ -120,6 +122,7 @@ const ProfileDashboard = () => {
         setUserData({
           ...memberResponse.data,
           ...(persistedProfile || {}),
+          age: memberResponse.data.age ?? persistedProfile?.age,
           occupation: memberResponse.data.occupation ??
             persistedProfile?.occupation ?? '',
           hobbies: memberResponse.data.hobbies ??
@@ -250,7 +253,7 @@ const ProfileDashboard = () => {
                     />
                   )}
                 </aside>
-                {(visibleWidgets.about || isOwnProfile) && (
+                {(visibleWidgets.about || isOwnProfile || userData.discoveryAnswers) && (
                   <section className="profile-main-content profile-widget">
                     {visibleWidgets.about && (
                       <AboutMe
@@ -261,7 +264,35 @@ const ProfileDashboard = () => {
                           onEditRequestHandled={() => setAboutEditRequested(false)}
                       />
                     )}
+                    {userData.discoveryAnswers && (
+                      <section aria-labelledby="discovery-answers-heading">
+                        <h2 id="discovery-answers-heading">Discovery Profile</h2>
+                        <dl>
+                          {[
+                            ['heightCm', 'Height', (value) => `${value} cm`],
+                            ['smoking', 'Smoking'],
+                            ['marijuana', 'Marijuana'],
+                            ['drinking', 'Drinking'],
+                            ['religion', 'Religion'],
+                            ['hasPets', 'Have Pets'],
+                            ['wantsPets', 'Open to Pets in the Future'],
+                            ['hasChildren', 'Have Children'],
+                            ['wantsChildren', 'Want Children in the Future'],
+                          ].map(([key, label, format]) => (
+                            <div key={key}>
+                              <dt>{label}</dt>
+                              <dd>{format ? format(userData.discoveryAnswers[key]) :
+                                String(userData.discoveryAnswers[key]).split('-')
+                                    .map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </section>
+                    )}
                     {isOwnProfile && <MemberReactionDecks />}
+                    {!isOwnProfile && profileId && (
+                      <SafetyActions memberId={String(profileId)} onBlocked={() => navigate('/dashboard')} />
+                    )}
                   </section>
                 )}
               </div>

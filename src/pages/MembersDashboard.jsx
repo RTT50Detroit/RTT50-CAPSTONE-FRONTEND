@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import ProfileCards, { ProfileLayoutControls } from '../components/ProfileCard/ProfileCards';
 import { getCurrentMemberId, getTokenPayload } from '../utils/auth.js';
@@ -20,7 +21,11 @@ const MembersDashboard = () => {
   const [reactionMap, setReactionMap] = useState({});
   const [reactionError, setReactionError] = useState(null);
   const [isReactionLoading, setIsReactionLoading] = useState(true);
+  const [reactionLoadFailed, setReactionLoadFailed] = useState(false);
   const [busyTargetId, setBusyTargetId] = useState(null);
+  const [discoveryProfile, setDiscoveryProfile] = useState(undefined);
+  const [discoveryError, setDiscoveryError] = useState(null);
+  const [matchNotice, setMatchNotice] = useState('');
   const apiUrl = import.meta.env.VITE_APP_BASE_URL.replace(/\/$/, '');
   const token = localStorage.getItem('authToken');
   const currentMemberId = getCurrentMemberId();
@@ -30,6 +35,23 @@ const MembersDashboard = () => {
   ));
   const loginName = currentProfile?.name || tokenPayload?.loginName ||
     tokenPayload?.username || tokenPayload?.name;
+
+  useEffect(() => {
+    let active = true;
+    axios.get(`${apiUrl}/api/members/discovery/profile`, {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then(({ data }) => {
+      if (!data || !Object.hasOwn(data, 'profile') ||
+          (data.profile !== null && (!data.profile || typeof data.profile !== 'object'))) {
+        throw new Error('Invalid discovery profile response.');
+      }
+      if (active) setDiscoveryProfile(data.profile);
+    }).catch((requestError) => {
+      console.error('Error fetching discovery profile:', requestError);
+      if (active) setDiscoveryError('Your discovery preferences could not be loaded.');
+    });
+    return () => { active = false; };
+  }, [apiUrl, token]);
 
   useEffect(() => {
     const fetchProfiles = async () => {
@@ -72,10 +94,12 @@ const MembersDashboard = () => {
               allReactions.map((profile) => [String(getMemberId(profile)), profile.reaction]),
           ));
           setReactionError(null);
+          setReactionLoadFailed(false);
         })
         .catch((requestError) => {
           console.error('Error fetching member reaction decks:', requestError);
           if (isActive) {
+            setReactionLoadFailed(true);
             setReactionError(
                 requestError.response?.data?.message ||
                 requestError.message || 'Your reactions could not be loaded.',
@@ -94,10 +118,12 @@ const MembersDashboard = () => {
   const handleReactionChange = async (targetId, reaction) => {
     setBusyTargetId(targetId);
     setReactionError(null);
+    setMatchNotice('');
     try {
       if (reaction) {
-        await saveMemberReaction(targetId, reaction);
+        const result = await saveMemberReaction(targetId, reaction);
         setReactionMap((current) => ({ ...current, [targetId]: reaction }));
+        if (result.matched) setMatchNotice('You have a new match.');
       } else {
         await clearMemberReaction(targetId);
         setReactionMap((current) => {
@@ -143,6 +169,22 @@ const MembersDashboard = () => {
   const hasActiveFilters = searchQuery || sexFilter !== 'all' ||
     onlineStatusFilter !== 'all' || minAge || maxAge;
 
+  if (discoveryError) {
+    return <main className="page-content"><p role="alert">{discoveryError}</p></main>;
+  }
+  if (discoveryProfile === undefined) {
+    return <main className="page-content"><p>Loading your discovery preferences...</p></main>;
+  }
+  if (!discoveryProfile) {
+    return (
+      <main className="page-content game-interface">
+        <h1>Set Up Discovery</h1>
+        <p>Complete your profile and preferences before exploring the community.</p>
+        <Link to="/dashboard/discovery">Set Up Discovery</Link>
+      </main>
+    );
+  }
+
   return (
       <main className="page-content dashboard-page dashboard-game-ui game-interface">
         <section className="dashboard-hero">
@@ -157,6 +199,7 @@ const MembersDashboard = () => {
             <span>Community Network</span>
             <span className="dashboard-network-status">Connected</span>
           </div>
+          <Link to="/dashboard/discovery">Discovery Preferences</Link>
         </section>
 
         <section className="dashboard-stats" aria-label="Directory Summary">
@@ -192,7 +235,7 @@ const MembersDashboard = () => {
                       aria-pressed={rosterView === 'cards'}
                       onClick={() => setRosterView('cards')}
                   >
-                    Cards
+                    Play
                   </button>
                   <button
                       type="button"
@@ -302,6 +345,7 @@ const MembersDashboard = () => {
               {reactionError && (
                 <p className="dashboard-status dashboard-error" role="alert">{reactionError}</p>
               )}
+              {matchNotice && <p className="dashboard-status" role="status">{matchNotice}</p>}
               {isLoading && <p className="dashboard-status">Loading member profiles...</p>}
               {error && <p className="dashboard-status dashboard-error">{error}</p>}
               {!isLoading && !error && profiles.length === 0 && (
@@ -318,7 +362,7 @@ const MembersDashboard = () => {
                     view={rosterView}
                     reactionMap={reactionMap}
                     busyTargetId={busyTargetId}
-                    isReactionLoading={isReactionLoading}
+                    isReactionLoading={isReactionLoading || reactionLoadFailed}
                     onReactionChange={handleReactionChange}
                 />
               )}

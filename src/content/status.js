@@ -1,4 +1,4 @@
-export const STATUS_UPDATED = 'October 8, 2026';
+export const STATUS_UPDATED = 'December 25, 2026';
 export const STATUS_PHASE = 'Public Demo (Beta)';
 
 export const RESUME_URL = 'https://relationshipresume.tigerhost.domains/';
@@ -25,18 +25,18 @@ export const statusContent = {
   available: [
     ['Social Sign-In', 'Sign in or register with a Google or GitHub account. We do not use passwords.'],
     ['Age Verification', 'Members must be 21 or older. Everyone confirms a date of birth and accepts our policies before entering.'],
-    ['Member Directory', 'Browse the profiles of verified members.'],
+    ['Discovery Game', 'Play through compatible profiles using Date, Friend, and Pass.'],
+    ['Member Directory', 'Browse compatible profiles of verified members.'],
     ['Relationship Resume Requirement', 'A Relationship Resume is required. It is sent here from its own site and linked to your profile automatically after you pass verification. Links cannot be entered by hand.'],
     ['Policies', 'Read our Age Policy, Community Guidelines, Terms of Service, and Privacy Policy. You accept them before entering, and again whenever they change.'],
     ['Profiles', 'Share your age, sex, occupation, hobbies, an About Me, links, and a profile photo.'],
     ['Journal', 'Keep private notes and short entries in your own journal.'],
     ['Feedback Board', 'Post feedback and replies to help shape the site.'],
     ['Online Status', 'See which members are currently online.'],
+    ['Mutual Matches and Messages', 'Message members after choosing the same compatible connection type.'],
+    ['Blocking and Reporting', 'Block or report a member from a profile or conversation.'],
   ],
   comingSoon: [
-    'Direct messaging between members',
-    'Matching and recommendations',
-    'Blocking and in-app reporting tools',
     'Notifications',
     'Additional sign-in options',
     'Sign-in on The Relationship Resume with the same Google and GitHub accounts, with no email and password',
@@ -50,12 +50,12 @@ export const statusContent = {
     'The Relationship Resume is a separate site. Its policies, age rules, and privacy practices are its own, and published resumes are public to anyone with the link. Review what you share there.',
     'We verify age and enforce our policies. Accounts that do not meet them are removed.',
     'Members without a linked Relationship Resume cannot use member features yet. Existing accounts are not deleted for this, but they must send a resume to continue.',
-    'Policies were updated on October 8, 2026, so everyone is asked to accept them again.',
+    'Policies were updated on December 25, 2026, so everyone is asked to accept them again.',
     'Truthful information is required. Correct your name, date of birth, or sex on The Relationship Resume and send it again to update your Social Match profile.',
     'A resume invite is a private link. Do not share it, and use it only for your own resume.',
   ],
   safety: [
-    'Only share what you are comfortable sharing. Profiles are visible to other verified members.',
+    'Only share what you are comfortable sharing. Profile answers are visible to compatible verified members.',
     'Never send money or financial details to anyone you meet here.',
     'Meet in public places the first few times and tell a friend where you are going.',
     'We do not run background checks on members.',

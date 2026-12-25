@@ -165,7 +165,8 @@ const MemberReactionDecks = () => {
                       {isMemberOnline(profile) ? 'Online' : 'Offline'}
                     </span>
                     <div className="reaction-deck-actions">
-                      {reactionChoices.filter(({ value }) => value !== selectedDeck)
+                      {reactionChoices.filter(({ value }) => value !== selectedDeck &&
+                        (value === 'pass' || profile.compatibleIntents?.includes(value)))
                           .map(({ value, label }) => (
                             <button
                                 key={value}

@@ -553,6 +553,12 @@
   margin-right: auto;
 }
 
+.profile-reaction-explanation {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
 .profile-reaction-button {
   min-height: 36px;
   border: 1px solid #c7d8d3;

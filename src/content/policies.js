@@ -1,4 +1,4 @@
-export const POLICY_UPDATED = 'October 8, 2026';
+export const POLICY_UPDATED = 'December 25, 2026';
 export const CONTACT_EMAIL = 'support@thesocialmatchgame.com';
 
 export const policies = [
@@ -103,7 +103,7 @@ export const policies = [
       {
         heading: 'Reporting and Enforcement',
         paragraphs: [
-          `Report violations through Feedback or email ${CONTACT_EMAIL}. Depending on severity, we may remove content, issue a warning, suspend an account, or permanently ban a member. Serious violations, including threats and anything involving minors, may be reported to law enforcement.`,
+          `Report a member from their profile or conversation; submitting a report also blocks them. You can also contact ${CONTACT_EMAIL}. Depending on severity, we may remove content, issue a warning, suspend an account, or permanently ban a member. Serious violations, including threats and anything involving minors, may be reported to law enforcement.`,
         ],
       },
     ],
@@ -198,8 +198,9 @@ export const policies = [
         items: [
           'Account information from your social sign-in provider, such as your name, email address, and profile picture.',
           'The name, date of birth, and sex you declared on The Relationship Resume, sent with your resume invite. After you confirm them, they are stored on your Social Match profile; invite data is deleted when used or expired.',
-          'Profile information you provide, such as your date of birth, age, sex, occupation, hobbies, and About Me.',
-          'Content you post, including notes, feedback, and photos.',
+          'Profile information you provide, including age, sex, occupation, hobbies, About Me, height, religion, lifestyle, pets, and children.',
+          'Your dating and friendship preferences, including preferences about age, sex, height, lifestyle, religion, pets, and children.',
+          'Content you provide, including private messages, reports, notes, feedback, and photos.',
           'Age verification records, including your date of birth, the date you confirmed you are 21 or older, and the policy version you accepted.',
           'Basic usage information, such as when you were last online.',
         ],
@@ -207,10 +208,20 @@ export const policies = [
       {
         heading: 'How We Use Information',
         items: [
-          'To create your account and show your profile to other members.',
+          'To create your account, determine reciprocal compatibility, and show your profile answers to compatible members.',
+          'To provide conversations between mutually matched members and review safety reports.',
           'To verify that every member is an adult and to enforce our policies.',
           'To operate, secure, and improve the service.',
           'To respond to reports and support requests.',
+        ],
+      },
+      {
+        heading: 'Discovery and Messages',
+        paragraphs: [
+          'Your discovery preferences are private. Your profile answers, including religion and lifestyle, are shown to compatible members. A Date or Friend choice becomes a match only when the other member makes the same choice and you are compatible for that connection.',
+          'Images hosted by an external service may remain accessible to anyone with their URL. Blocking or changing preferences cannot revoke copies someone already saved.',
+          'Messages are available to the two participants in a match. If a match ends, messaging stops but the participants can still view their history. Blocking hides the conversation and stops messaging; reports are available to moderators and also block the reported member.',
+          'Deleting an account also removes associated messages and may remove that shared history for the other participant.',
         ],
       },
       {
