@@ -166,6 +166,8 @@ Here’s an overview of the application routes, divided into **public** and **pr
   preferences later change; removing a qualifying reaction ends the match but retains history.
 - Select acceptable answers or explicitly choose No Preference for each discovery category,
   including height. A valid date of birth is required to calculate current age.
+- Enter height in feet and inches. Heights are stored in whole centimeters, and newly
+  entered range limits are rounded inward so matching does not broaden them.
 - Reporting blocks the reported member. Unblocking restores an otherwise valid match.
 - Message updates use WebSockets with periodic refresh for reconnect and delivery recovery.
 

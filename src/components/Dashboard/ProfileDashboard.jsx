@@ -8,6 +8,7 @@ import SafetyActions from '../SafetyActions.jsx';
 import axios from 'axios';
 import { getCurrentMemberId, isMasterUser } from '../../utils/auth.js';
 import { getMemberId, getProfileImage, isMemberOnline } from '../../utils/member.js';
+import { centimetersToFeetAndInches } from '../../utils/height.js';
 import './Profile.css';
 import '../../pages/css/game_interface.css';
 
@@ -269,7 +270,10 @@ const ProfileDashboard = () => {
                         <h2 id="discovery-answers-heading">Discovery Profile</h2>
                         <dl>
                           {[
-                            ['heightCm', 'Height', (value) => `${value} cm`],
+                            ['heightCm', 'Height', (value) => {
+                              const { feet, inches } = centimetersToFeetAndInches(value);
+                              return `${feet} ft ${inches} in`;
+                            }],
                             ['smoking', 'Smoking'],
                             ['marijuana', 'Marijuana'],
                             ['drinking', 'Drinking'],

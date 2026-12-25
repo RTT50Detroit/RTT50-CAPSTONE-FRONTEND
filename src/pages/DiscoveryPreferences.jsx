@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { centimetersToFeetAndInches, centimetersToInches, inchesToCentimeters } from '../utils/height.js';
 import './css/discovery_preferences.css';
 
 const lifestyle = [
@@ -27,14 +28,21 @@ const answerFields = [
 const preferenceFields = [['gender', 'Sex', sexes], ...answerFields];
 const emptyAnswers = Object.fromEntries(answerFields.map(([key]) => [key, '']));
 const emptyChoices = Object.fromEntries(preferenceFields.map(([key]) => [key, []]));
+const emptyHeight = () => ({ feet: '', inches: '' });
+const totalInches = (height) => Number((Number(height.feet) * 12 + Number(height.inches)).toFixed(2));
+const validHeight = (height) => height.feet !== '' && height.inches !== '' &&
+  Number.isInteger(Number(height.feet)) && Number(height.feet) >= 0 &&
+  Number(height.inches) >= 0 && Number(height.inches) < 12 &&
+  totalInches(height) >= 19.69 && totalInches(height) <= 108.27;
 
 const DiscoveryPreferences = () => {
   const navigate = useNavigate();
-  const [answers, setAnswers] = useState({ ...emptyAnswers, heightCm: '' });
+  const [answers, setAnswers] = useState({ ...emptyAnswers, height: emptyHeight() });
   const [choices, setChoices] = useState(emptyChoices);
   const [intents, setIntents] = useState([]);
   const [age, setAge] = useState({ min: 21, max: 120 });
-  const [height, setHeight] = useState({ min: '', max: '' });
+  const [height, setHeight] = useState({ min: emptyHeight(), max: emptyHeight() });
+  const [savedHeightCm, setSavedHeightCm] = useState(null);
   const [anyHeight, setAnyHeight] = useState(false);
   const [dateParent, setDateParent] = useState('');
   const [loading, setLoading] = useState(true);
@@ -65,11 +73,16 @@ const DiscoveryPreferences = () => {
           !preferenceFields.every(([key]) => preferences[key] === null || Array.isArray(preferences[key]))) {
         throw new Error('Invalid discovery profile response.');
       }
-      setAnswers(savedAnswers);
+      const { heightCm, ...otherAnswers } = savedAnswers;
+      setAnswers({ ...otherAnswers, height: centimetersToFeetAndInches(heightCm) });
       setChoices(Object.fromEntries(preferenceFields.map(([key]) => [key, preferences[key]])));
       setIntents(preferences.intents);
       setAge(preferences.age);
-      setHeight(preferences.heightCm || { min: '', max: '' });
+      setHeight(preferences.heightCm ? {
+        min: centimetersToFeetAndInches(preferences.heightCm.min),
+        max: centimetersToFeetAndInches(preferences.heightCm.max),
+      } : { min: emptyHeight(), max: emptyHeight() });
+      setSavedHeightCm(preferences.heightCm);
       setAnyHeight(preferences.heightCm === null);
       setDateParent(preferences.openToDatingParent ? 'yes' : 'no');
     }).catch((requestError) => {
@@ -94,12 +107,31 @@ const DiscoveryPreferences = () => {
       setError('Choose dating, friendship, or both.');
       return;
     }
-    if (!anyHeight && (height.min === '' || height.max === '')) {
-      setError('Enter both height limits or choose no height preference.');
+    if (!validHeight(answers.height)) {
+      setError('Enter a valid height in feet and inches.');
+      return;
+    }
+    if (!anyHeight && (!validHeight(height.min) || !validHeight(height.max))) {
+      setError('Enter valid height limits in feet and inches or choose no height preference.');
       return;
     }
     if (preferenceFields.some(([key]) => choices[key] !== null && choices[key].length === 0)) {
       setError('Choose acceptable answers or No Preference for each category.');
+      return;
+    }
+    const heightBoundary = (value, boundary) => {
+      if (savedHeightCm && totalInches(value) === centimetersToInches(savedHeightCm[boundary])) {
+        return savedHeightCm[boundary];
+      }
+      const centimeters = totalInches(value) * 2.54;
+      return boundary === 'min' ? Math.ceil(centimeters - 1e-9) : Math.floor(centimeters + 1e-9);
+    };
+    const heightCm = anyHeight ? null : {
+      min: heightBoundary(height.min, 'min'),
+      max: heightBoundary(height.max, 'max'),
+    };
+    if (heightCm && (totalInches(height.min) > totalInches(height.max) || heightCm.min > heightCm.max)) {
+      setError('Choose a valid height range. Ranges are enforced in whole centimeters.');
       return;
     }
     setSaving(true);
@@ -108,12 +140,13 @@ const DiscoveryPreferences = () => {
       ...choices,
       intents,
       age: { min: Number(age.min), max: Number(age.max) },
-      heightCm: anyHeight ? null : { min: Number(height.min), max: Number(height.max) },
+      heightCm,
       openToDatingParent: dateParent === 'yes',
     };
     try {
+      const { height: answerHeight, ...otherAnswers } = answers;
       await axios.put(`${apiUrl}/api/members/discovery/profile`, {
-        answers: { ...answers, heightCm: Number(answers.heightCm) },
+        answers: { ...otherAnswers, heightCm: inchesToCentimeters(totalInches(answerHeight)) },
         preferences,
       }, { headers: { Authorization: `Bearer ${token}` } });
       navigate('/dashboard');
@@ -159,11 +192,19 @@ const DiscoveryPreferences = () => {
               </div>
             </div>
             <div className="discovery-answer-grid">
-              <label>
-                Height in Centimeters
-                <input type="number" min="50" max="275" required value={answers.heightCm}
-                    onChange={(event) => setAnswers({ ...answers, heightCm: event.target.value })} />
-              </label>
+              <fieldset className="discovery-height-input">
+                <legend>Your Height</legend>
+                <div className="discovery-height-fields">
+                  <label>Feet<input type="number" min="0" max="9" step="1" required value={answers.height.feet}
+                      onChange={(event) => setAnswers({
+                        ...answers, height: { ...answers.height, feet: event.target.value },
+                      })} /></label>
+                  <label>Inches<input type="number" min="0" max="11.99" step="0.01" required value={answers.height.inches}
+                      onChange={(event) => setAnswers({
+                        ...answers, height: { ...answers.height, inches: event.target.value },
+                      })} /></label>
+                </div>
+              </fieldset>
               {answerFields.map(([key, label, options]) => (
                 <label key={key}>
                   {label}
@@ -184,7 +225,8 @@ const DiscoveryPreferences = () => {
               </label>
             </div>
             <p className="discovery-hint">“Other” is one religion category; it does not mean members share the same faith.
-              Your answer about dating someone with children applies only to dating.</p>
+              Your answer about dating someone with children applies only to dating.
+              Heights are stored to the nearest centimeter.</p>
           </section>
 
           <section className="discovery-panel" id="discovery-connection" aria-labelledby="discovery-connection-heading">
@@ -222,12 +264,24 @@ const DiscoveryPreferences = () => {
               </div>
               <div className="discovery-range">
                 <h3>Height Range</h3>
-                <div className="discovery-range-fields">
-                  <label>Minimum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.min}
-                      onChange={(event) => setHeight({ ...height, min: event.target.value })} /></label>
-                  <label>Maximum Height in Centimeters<input type="number" min="50" max="275" disabled={anyHeight} value={height.max}
-                      onChange={(event) => setHeight({ ...height, max: event.target.value })} /></label>
+                <div className="discovery-range-fields discovery-height-range-fields">
+                  {['min', 'max'].map((boundary) => (
+                    <fieldset className="discovery-height-input" key={boundary}>
+                      <legend>{boundary === 'min' ? 'Minimum Height' : 'Maximum Height'}</legend>
+                      <div className="discovery-height-fields">
+                        <label>Feet<input type="number" min="0" max="9" step="1" disabled={anyHeight}
+                            value={height[boundary].feet} onChange={(event) => setHeight({
+                              ...height, [boundary]: { ...height[boundary], feet: event.target.value },
+                            })} /></label>
+                        <label>Inches<input type="number" min="0" max="11.99" step="0.01" disabled={anyHeight}
+                            value={height[boundary].inches} onChange={(event) => setHeight({
+                              ...height, [boundary]: { ...height[boundary], inches: event.target.value },
+                            })} /></label>
+                      </div>
+                    </fieldset>
+                  ))}
                 </div>
+                <p className="discovery-hint">Height ranges are enforced in whole centimeters.</p>
                 <label className={`discovery-choice discovery-any-height${anyHeight ? ' is-selected' : ''}`}>
                   <input type="checkbox" checked={anyHeight}
                       onChange={(event) => setAnyHeight(event.target.checked)} />

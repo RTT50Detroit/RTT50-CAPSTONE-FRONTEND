@@ -43,7 +43,9 @@ test('discovery setup submits required answers and explicit unrestricted prefere
   let renderer;
   await act(async () => { renderer = create(React.createElement(DiscoveryPreferences)); });
   const root = renderer.root;
-  await change(label(root, 'Height in Centimeters').findByType('input'), '170');
+  const ownHeight = root.findAllByType('fieldset').find((element) => element.findByType('legend').props.children === 'Your Height');
+  await change(ownHeight.findAllByType('input')[0], '5');
+  await change(ownHeight.findAllByType('input')[1], '7');
   for (const [field, value] of [
     ['Smoking', 'never'], ['Marijuana', 'sometimes'], ['Drinking', 'never'], ['Religion', 'other'],
     ['Have Pets', 'yes'], ['Open to Pets in the Future', 'yes'],
@@ -60,7 +62,7 @@ test('discovery setup submits required answers and explicit unrestricted prefere
   await act(async () => anyHeight.findByType('input').props.onChange({ target: { checked: true } }));
   await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
   assert.equal(submitted, undefined);
-  for (const fieldset of root.findAllByType('fieldset').filter((element) => element !== connection)) {
+  for (const fieldset of root.findAllByType('fieldset').filter((element) => element.props.className === 'discovery-preference')) {
     const unrestricted = fieldset.findAllByType('input')[0];
     await act(async () => unrestricted.props.onChange({ target: { checked: true } }));
   }
@@ -81,6 +83,50 @@ test('discovery setup submits required answers and explicit unrestricted prefere
   assert.deepEqual(submitted.body.preferences.age, { min: 21, max: 120 });
   assert.equal(submitted.body.preferences.openToDatingParent, true);
   assert.equal(globalThis.testNavigation, '/dashboard');
+  renderer.unmount();
+});
+
+test('saved heights round-trip and edited height limits do not widen the range', async (t) => {
+  const profile = {
+    answers: {
+      heightCm: 170, smoking: 'never', marijuana: 'never', drinking: 'never',
+      religion: 'other', hasPets: 'no', wantsPets: 'no', hasChildren: 'no', wantsChildren: 'no',
+    },
+    preferences: {
+      intents: ['date'], age: { min: 21, max: 120 }, heightCm: { min: 170, max: 180 },
+      gender: null, smoking: null, marijuana: null, drinking: null, religion: null,
+      hasPets: null, wantsPets: null, hasChildren: null, wantsChildren: null, openToDatingParent: true,
+    },
+  };
+  t.mock.method(axios, 'get', async () => ({ data: { profile } }));
+  const submissions = [];
+  t.mock.method(axios, 'put', async (url, body) => { submissions.push(body); return { data: {} }; });
+  let renderer;
+  await act(async () => { renderer = create(React.createElement(DiscoveryPreferences)); });
+  const root = renderer.root;
+  const group = (name) => root.findAllByType('fieldset').find(
+      (element) => element.findByType('legend').props.children === name,
+  );
+  const own = group('Your Height').findAllByType('input');
+  assert.deepEqual(own.map((input) => input.props.value), [5, 6.93]);
+  const minimum = group('Minimum Height').findAllByType('input');
+  const maximum = group('Maximum Height').findAllByType('input');
+  assert.deepEqual(minimum.map((input) => input.props.value), [5, 6.93]);
+  assert.deepEqual(maximum.map((input) => input.props.value), [5, 10.87]);
+  await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
+  assert.equal(submissions[0].answers.heightCm, 170);
+  assert.deepEqual(submissions[0].preferences.heightCm, { min: 170, max: 180 });
+
+  await change(minimum[1], '7');
+  await change(maximum[0], '6');
+  await change(maximum[1], '0');
+  await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
+  assert.deepEqual(submissions[1].preferences.heightCm, { min: 171, max: 182 });
+  await change(maximum[0], '5');
+  await change(maximum[1], '7');
+  await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
+  assert.equal(submissions.length, 2);
+  assert.match(root.findByProps({ role: 'alert' }).props.children, /valid height range/i);
   renderer.unmount();
 });
 

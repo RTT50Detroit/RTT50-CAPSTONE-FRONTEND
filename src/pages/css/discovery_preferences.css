@@ -202,7 +202,8 @@
 }
 
 .discovery-answer-grid > label,
-.discovery-range-fields > label {
+.discovery-range-fields > label,
+.discovery-height-fields > label {
   display: grid;
   align-content: start;
   gap: 0.5rem;
@@ -283,6 +284,27 @@
 }
 
 .discovery-range-fields > label {
+  font-size: 0.78rem;
+}
+
+.discovery-height-range-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.discovery-height-input legend {
+  margin-bottom: 0.5rem;
+  color: #c3dce0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.discovery-height-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.discovery-height-fields > label {
   font-size: 0.78rem;
 }
 
