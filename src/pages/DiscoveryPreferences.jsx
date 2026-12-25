@@ -203,7 +203,9 @@ const DiscoveryPreferences = () => {
                 {[['date', 'Dating'], ['friend', 'Friendship']].map(([value, label]) => (
                   <label className={`discovery-choice${intents.includes(value) ? ' is-selected' : ''}`} key={value}>
                     <input type="checkbox" checked={intents.includes(value)}
-                        onChange={() => setIntents(toggle(intents, value))} /> {label}
+                        onChange={() => setIntents(toggle(intents, value))} />
+                    <span className="discovery-choice-indicator" aria-hidden="true">{intents.includes(value) ? '✓' : '+'}</span>
+                    {label}
                   </label>
                 ))}
               </div>
@@ -228,7 +230,9 @@ const DiscoveryPreferences = () => {
                 </div>
                 <label className={`discovery-choice discovery-any-height${anyHeight ? ' is-selected' : ''}`}>
                   <input type="checkbox" checked={anyHeight}
-                      onChange={(event) => setAnyHeight(event.target.checked)} /> No Height Preference
+                      onChange={(event) => setAnyHeight(event.target.checked)} />
+                  <span className="discovery-choice-indicator" aria-hidden="true">{anyHeight ? '✓' : '+'}</span>
+                  No Height Preference
                 </label>
               </div>
             </div>
@@ -252,14 +256,20 @@ const DiscoveryPreferences = () => {
                       <input type="checkbox" checked={choices[key] === null}
                           onChange={(event) => setChoices({
                             ...choices, [key]: event.target.checked ? null : [],
-                          })} /> No Preference
+                          })} />
+                      <span className="discovery-choice-indicator" aria-hidden="true">{choices[key] === null ? '✓' : '+'}</span>
+                      No Preference
                     </label>
                     {options.map(([value, name]) => (
                       <label className={`discovery-choice${choices[key]?.includes(value) ? ' is-selected' : ''}`} key={value}>
                         <input type="checkbox" checked={choices[key]?.includes(value) || false}
                             onChange={() => setChoices({
                               ...choices, [key]: toggle(choices[key] || [], value),
-                            })} /> {name}
+                            })} />
+                        <span className="discovery-choice-indicator" aria-hidden="true">
+                          {choices[key]?.includes(value) ? '✓' : '+'}
+                        </span>
+                        {name}
                       </label>
                     ))}
                   </div>

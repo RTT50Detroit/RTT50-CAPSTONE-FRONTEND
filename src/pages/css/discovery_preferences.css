@@ -297,13 +297,14 @@
 }
 
 .discovery-choice {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   min-height: 2.5rem;
   padding: 0.5rem 0.7rem;
   border: 1px solid rgba(117, 173, 183, 0.37);
-  border-radius: 3px;
+  border-radius: 999px;
   color: #c9dde0;
   background: rgba(18, 46, 58, 0.68);
   cursor: pointer;
@@ -311,9 +312,13 @@
   line-height: 1.25;
 }
 
-.discovery-choice:hover,
-.discovery-choice:focus-within {
+.discovery-choice:hover {
   border-color: #75eee7;
+}
+
+.discovery-choice:focus-within {
+  outline: 2px solid #ffc56f;
+  outline-offset: 2px;
 }
 
 .discovery-choice.is-selected {
@@ -323,11 +328,31 @@
 }
 
 .discovery-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.discovery-choice-indicator {
+  display: grid;
   flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-  accent-color: #65e8df;
+  width: 1.15rem;
+  height: 1.15rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #a7d7d9;
+  background: rgba(117, 173, 183, 0.18);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.discovery-choice.is-selected .discovery-choice-indicator {
+  color: #06171c;
+  background: #75eee7;
 }
 
 .discovery-any-height {

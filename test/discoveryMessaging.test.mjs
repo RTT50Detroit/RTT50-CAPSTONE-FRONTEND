@@ -55,7 +55,7 @@ test('discovery setup submits required answers and explicit unrestricted prefere
   await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
   assert.equal(submitted, undefined);
   const anyHeight = root.findAllByType('label').find(
-      (element) => Array.isArray(element.props.children) && element.props.children.includes(' No Height Preference'),
+      (element) => Array.isArray(element.props.children) && element.props.children.includes('No Height Preference'),
   );
   await act(async () => anyHeight.findByType('input').props.onChange({ target: { checked: true } }));
   await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
@@ -66,6 +66,10 @@ test('discovery setup submits required answers and explicit unrestricted prefere
   }
   const smoking = root.findAllByType('fieldset').find((element) => element.findByType('legend').props.children === 'Smoking');
   await act(async () => smoking.findAllByType('input')[1].props.onChange());
+  const smokingChoices = smoking.findAllByType('label');
+  assert.equal(smokingChoices[0].findByType('input').props.checked, false);
+  assert.equal(smokingChoices[1].findByType('input').props.checked, true);
+  assert.equal(smokingChoices[1].findByProps({ className: 'discovery-choice-indicator' }).props.children, '✓');
   await act(async () => root.findByType('form').props.onSubmit({ preventDefault() {} }));
   assert.match(submitted.url, /\/api\/members\/discovery\/profile$/);
   assert.equal(submitted.body.answers.heightCm, 170);
