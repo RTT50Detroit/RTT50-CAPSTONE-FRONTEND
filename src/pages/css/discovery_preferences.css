@@ -6,6 +6,11 @@
 
 .discovery-hero {
   position: relative;
+  top: auto;
+  z-index: auto;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   overflow: hidden;
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid rgba(89, 225, 220, 0.4);
@@ -56,10 +61,11 @@
 }
 
 .discovery-hero h1 {
-  max-width: 16ch;
+  max-width: 20ch;
   margin: 0;
   font-size: clamp(2.2rem, 5vw, 4rem);
   line-height: 1.05;
+  white-space: normal;
 }
 
 .discovery-intro {
@@ -95,14 +101,34 @@
 
 .discovery-form {
   display: grid;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  align-items: start;
   gap: 1.25rem;
   margin-top: 1.25rem;
 }
 
 .discovery-section-nav {
+  position: sticky;
+  top: 6rem;
+  grid-column: 1;
+  grid-row: 1 / span 4;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid rgba(76, 192, 203, 0.32);
+  border-radius: 4px;
+  background: rgba(9, 25, 35, 0.94);
+}
+
+.discovery-nav-heading {
+  margin: 0 0 0.35rem;
+  color: #a9c5cb;
+  font-family: "Courier New", monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .discovery-section-nav a {
@@ -125,13 +151,14 @@
 }
 
 .discovery-panel {
+  grid-column: 2;
   min-width: 0;
   padding: clamp(1.15rem, 3vw, 2rem);
   border: 1px solid rgba(76, 192, 203, 0.32);
   border-radius: 4px;
   background: linear-gradient(145deg, rgba(19, 43, 58, 0.98), rgba(9, 24, 36, 0.98));
   box-shadow: inset 0 1px rgba(115, 245, 228, 0.06), 0 14px 30px rgba(0, 0, 0, 0.2);
-  scroll-margin-top: 1rem;
+  scroll-margin-top: 6rem;
 }
 
 .discovery-panel-heading {
@@ -308,6 +335,7 @@
 }
 
 .discovery-save {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -350,6 +378,29 @@
 .discovery-settings a:focus-visible {
   outline: 2px solid #ffc56f;
   outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .discovery-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .discovery-section-nav {
+    position: static;
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .discovery-nav-heading {
+    flex-basis: 100%;
+  }
+
+  .discovery-panel,
+  .discovery-save {
+    grid-column: 1;
+  }
 }
 
 @media (max-width: 650px) {

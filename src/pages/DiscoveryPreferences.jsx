@@ -143,6 +143,7 @@ const DiscoveryPreferences = () => {
       {!loadFailed && (
         <form className="discovery-form" onSubmit={handleSubmit}>
           <nav className="discovery-section-nav" aria-label="Discovery Sections">
+            <p className="discovery-nav-heading">On This Page</p>
             <a href="#discovery-about"><span>01</span> About You</a>
             <a href="#discovery-connection"><span>02</span> Connection</a>
             <a href="#discovery-preferences"><span>03</span> Preferences</a>
